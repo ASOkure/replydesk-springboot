@@ -45,6 +45,7 @@ class EnquiriesTest extends ApiTest {
         }
         assertThat(o.call("/api/enquiries").json().get(0).get("followup_at").isNull()).isTrue();
         assertThat(toCustomer).hasSize(3);
+        for (int i = 0; i < 100 && notices.size() < 3; i++) sleep(20); // notices to the owner are sent in the background
         assertThat(notices).hasSize(3);
     }
 

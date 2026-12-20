@@ -27,5 +27,8 @@ Keep the URLs (`/api/...`, `/chat/{key}`, `/widget.js`, `/stripe/webhook`) and J
 `src/test` ports every Node test as an HTTP-level test against a real server and PostgreSQL. `support/Fakes` stands in for the AI service (`ClaudeTransport`, `AiAccount`) and email (`Mailer`). Never commit secrets or `.env`.
 
 ## State
-- Phase 1 done (2026-12-20): skeleton, schema, 27 tests. 2 pass (schema), 25 fail on purpose until phases 2 and 3 build the features.
-- Next: phase 2, core server (auth, sessions, password reset, documents and PDFs, search port, public ask/enquiry, settings, retention, security headers).
+- Phase 1 done (2026-12-20): skeleton, schema, ported tests.
+- Phase 2 done (2026-12-20): auth, sessions, password reset, documents and PDFs (PDFBox), search port, public ask and enquiry, replies and follow-ups, settings, retention, rate limits, security headers. The Node dashboard files are served from `src/main/resources/static` until the React app in phase 4. Email is off (`MailConfig`) and answers use search only (`AnswerService`) until phase 3.
+- `SearchParityTest` compares the Java search with output from the Node code (`node-search-parity.json`). If search.js changes in Node, regenerate that file.
+- 36 tests: 31 pass. The 5 that fail are AI quotes, the one-off AI key and Stripe billing, which phase 3 builds.
+- Next: phase 3, the Claude client with quote check and fallback, SMTP email, Stripe checkout, portal and webhook.

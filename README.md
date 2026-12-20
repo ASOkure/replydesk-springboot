@@ -9,4 +9,4 @@ You need Java 21 and Docker running.
     gradlew.bat test      # Windows
 
 ## Status
-Phase 1 of 5: the tests are written first and most fail until the features are built.
+Phase 2 of 5 done: the core server works with search-only answers. AI, email and payments come in phase 3, so their 5 tests still fail.

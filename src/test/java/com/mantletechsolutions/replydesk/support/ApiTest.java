@@ -10,6 +10,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import com.mantletechsolutions.replydesk.shared.RateLimiter;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -36,12 +37,14 @@ public abstract class ApiTest {
     @Autowired protected JdbcClient db;
     @Autowired protected Fakes.FakeAi ai;
     @Autowired protected Fakes.FakeMailer mailer;
+    @Autowired RateLimiter limits;
 
     @BeforeEach
     void freshWorld() {
         db.sql("TRUNCATE businesses, users, sessions, documents, passages, questions, enquiries, messages, stripe_events, resets RESTART IDENTITY CASCADE").update();
         ai.reset();
         mailer.reset();
+        limits.forgetAll();
     }
 
     /** Empties the database again, for tests that need two worlds one after the other. */
