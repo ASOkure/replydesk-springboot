@@ -25,4 +25,14 @@ class MailSettingsTest {
         assertThat(s.getPort()).isEqualTo(587);
         assertThat(s.getJavaMailProperties().getProperty("mail.smtp.starttls.enable")).isEqualTo("true");
     }
+
+    @Test
+    @DisplayName("a password with a plain @ or + in it still finds the right server, as in Node")
+    void plainAtInPassword() {
+        var s = MailConfig.sender("smtps://hello@example.com:pa@ss+1@smtp.ionos.co.uk:465");
+        assertThat(s.getHost()).isEqualTo("smtp.ionos.co.uk");
+        assertThat(s.getPort()).isEqualTo(465);
+        assertThat(s.getUsername()).isEqualTo("hello@example.com");
+        assertThat(s.getPassword()).isEqualTo("pa@ss+1");
+    }
 }

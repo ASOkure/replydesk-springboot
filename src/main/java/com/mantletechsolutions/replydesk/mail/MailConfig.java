@@ -3,7 +3,6 @@ package com.mantletechsolutions.replydesk.mail;
 import com.mantletechsolutions.replydesk.shared.AppProperties;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
-import java.net.URI;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Properties;
@@ -53,33 +52,62 @@ public class MailConfig {
         };
     }
 
-    /** smtps:// connects with TLS straight away (port 465); smtp:// upgrades with STARTTLS when the server offers it (port 587). */
+    /**
+     * smtps:// connects with TLS straight away (port 465); smtp:// upgrades with STARTTLS when the server offers it (port 587).
+     * Read the way Node's URL parser (and so nodemailer) reads it: the host starts after the LAST "@", so a password
+     * that contains a plain "@" still works. Percent-encoded characters are decoded.
+     */
     static JavaMailSenderImpl sender(String url) {
-        URI u = URI.create(url);
-        boolean ssl = "smtps".equalsIgnoreCase(u.getScheme());
+        int colon = url.indexOf("://");
+        if (colon < 0) throw new IllegalArgumentException("SMTP_URL must start with smtp:// or smtps://");
+        String scheme = url.substring(0, colon).toLowerCase(java.util.Locale.ROOT);
+        String rest = url.substring(colon + 3);
+        int end = rest.length();
+        for (char c : new char[] {'/', '?', '#'}) {
+            int i = rest.indexOf(c, Math.max(0, rest.lastIndexOf('@')));
+            if (i >= 0 && i < end) end = i;
+        }
+        String authority = rest.substring(0, end);
+        int at = authority.lastIndexOf('@');
+        String userInfo = at >= 0 ? authority.substring(0, at) : null;
+        String hostPort = at >= 0 ? authority.substring(at + 1) : authority;
+        String host = hostPort;
+        int port = -1;
+        int p = hostPort.lastIndexOf(':');
+        if (p >= 0 && !hostPort.endsWith("]")) {
+            host = hostPort.substring(0, p);
+            port = Integer.parseInt(hostPort.substring(p + 1));
+        }
+        if (host.isEmpty()) throw new IllegalArgumentException("SMTP_URL has no mail server name");
+        boolean ssl = scheme.equals("smtps");
         JavaMailSenderImpl s = new JavaMailSenderImpl();
-        s.setHost(u.getHost());
-        s.setPort(u.getPort() > 0 ? u.getPort() : ssl ? 465 : 587);
+        s.setHost(host);
+        s.setPort(port > 0 ? port : ssl ? 465 : 587);
         s.setDefaultEncoding("UTF-8");
-        Properties p = s.getJavaMailProperties();
-        if (u.getRawUserInfo() != null) {
-            String[] parts = u.getRawUserInfo().split(":", 2);
-            s.setUsername(URLDecoder.decode(parts[0], StandardCharsets.UTF_8));
-            if (parts.length > 1) s.setPassword(URLDecoder.decode(parts[1], StandardCharsets.UTF_8));
-            p.put("mail.smtp.auth", "true");
+        Properties props = s.getJavaMailProperties();
+        if (userInfo != null) {
+            int c = userInfo.indexOf(':');
+            s.setUsername(decode(c >= 0 ? userInfo.substring(0, c) : userInfo));
+            if (c >= 0) s.setPassword(decode(userInfo.substring(c + 1)));
+            props.put("mail.smtp.auth", "true");
         }
         if (ssl) {
             s.setProtocol("smtps");
-            p.put("mail.smtps.auth", String.valueOf(u.getRawUserInfo() != null));
-            p.put("mail.smtps.ssl.checkserveridentity", "true");
+            props.put("mail.smtps.auth", String.valueOf(userInfo != null));
+            props.put("mail.smtps.ssl.checkserveridentity", "true");
         } else {
-            p.put("mail.smtp.starttls.enable", "true");
+            props.put("mail.smtp.starttls.enable", "true");
         }
         for (String proto : new String[] {"smtp", "smtps"}) {
-            p.put("mail." + proto + ".connectiontimeout", "20000");
-            p.put("mail." + proto + ".timeout", "20000");
-            p.put("mail." + proto + ".writetimeout", "20000");
+            props.put("mail." + proto + ".connectiontimeout", "20000");
+            props.put("mail." + proto + ".timeout", "20000");
+            props.put("mail." + proto + ".writetimeout", "20000");
         }
         return s;
+    }
+
+    /** Decodes %XX like decodeURIComponent; a "+" stays a "+". */
+    private static String decode(String s) {
+        return URLDecoder.decode(s.replace("+", "%2B"), StandardCharsets.UTF_8);
     }
 }
