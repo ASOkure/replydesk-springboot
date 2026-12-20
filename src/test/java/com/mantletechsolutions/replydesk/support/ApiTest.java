@@ -121,10 +121,9 @@ public abstract class ApiTest {
         throw new AssertionError("no draft");
     }
 
-    /** What the AI service says: a Messages API reply whose text is this object as JSON. */
+    /** What the AI service says: this object as JSON text. */
     protected static Fakes.AiHandler aiSays(Map<String, Object> out) {
-        return (k, b) -> new com.mantletechsolutions.replydesk.answers.ClaudeTransport.Response(200,
-                JSON.writeValueAsString(Map.of("content", java.util.List.of(Map.of("type", "text", "text", JSON.writeValueAsString(out))))));
+        return (k, system, user) -> JSON.writeValueAsString(out);
     }
 
     protected static void sleep(long ms) {

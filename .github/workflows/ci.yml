@@ -11,11 +11,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: gradle/actions/setup-gradle@v4
+          cache: maven
       # Testcontainers starts a real PostgreSQL in the runner's Docker
-      - run: ./gradlew test
+      - run: ./mvnw -B verify
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-report
-          path: build/reports/tests/test
+          name: test-reports
+          path: target/surefire-reports

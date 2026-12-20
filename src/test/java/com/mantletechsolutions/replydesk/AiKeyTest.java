@@ -2,7 +2,6 @@ package com.mantletechsolutions.replydesk;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.mantletechsolutions.replydesk.answers.ClaudeTransport;
 import com.mantletechsolutions.replydesk.support.ApiTest;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -17,10 +16,10 @@ class AiKeyTest extends ApiTest {
     void oneOffUsesOwnKey() {
         AtomicInteger used = new AtomicInteger();
         ai.key = "mine";
-        ai.handler = (key, body) -> {
+        ai.handler = (key, system, user) -> {
             used.incrementAndGet();
             assertThat(key).isEqualTo("theirs");
-            return new ClaudeTransport.Response(500, "{}");
+            throw new IllegalStateException("AI service returned 500");
         };
         Owner o = owner("a@x.com");
         db.sql("UPDATE businesses SET plan = 'oneoff'").update();

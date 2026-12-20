@@ -5,8 +5,8 @@ ReplyDesk answers customers' questions from a business's own documents and draft
 ## Run the tests
 You need Java 21 and Docker running.
 
-    ./gradlew test        # macOS / Linux
-    gradlew.bat test      # Windows
+    ./mvnw test           # macOS / Linux
+    mvnw.cmd test         # Windows
 
 ## Status
-Phase 2 of 5 done: the core server works with search-only answers. AI, email and payments come in phase 3, so their 5 tests still fail.
+Phase 3 of 5 done: the server, AI answers, email and payments are built and all tests pass. Next is the React dashboard (phase 4).

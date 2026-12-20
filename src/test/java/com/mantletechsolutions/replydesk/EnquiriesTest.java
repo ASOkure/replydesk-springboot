@@ -92,7 +92,7 @@ class EnquiriesTest extends ApiTest {
     @DisplayName("the enquiry is saved even when the AI service hangs")
     void savedBeforeAi() {
         ai.key = "k";
-        ai.handler = (k, b) -> { Thread.sleep(10_000); return null; };
+        ai.handler = (k, sys, u) -> { Thread.sleep(10_000); return null; };
         Owner o = owner("a@x.com");
         long start = System.currentTimeMillis();
         assertThat(call("/api/public/" + o.key() + "/enquiry",

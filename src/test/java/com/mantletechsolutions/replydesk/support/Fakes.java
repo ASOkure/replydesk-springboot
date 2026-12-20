@@ -16,8 +16,9 @@ import org.springframework.context.annotation.Primary;
 @TestConfiguration(proxyBeanMethods = false)
 public class Fakes {
 
+    /** What the AI service does with one request: return the reply text, or throw to fail. */
     public interface AiHandler {
-        ClaudeTransport.Response handle(String apiKey, String body) throws Exception;
+        String handle(String apiKey, String system, String user) throws Exception;
     }
 
     public interface MailHandler {
@@ -27,15 +28,17 @@ public class Fakes {
     /** Our AI key (null: AI off) and what the AI service does when called. */
     public static class FakeAi implements AiAccount, ClaudeTransport {
         public volatile String key;
-        public volatile AiHandler handler = (k, b) -> { throw new IllegalStateException("AI called but not set up in this test"); };
+        public volatile AiHandler handler = (k, s, u) -> { throw new IllegalStateException("AI called but not set up in this test"); };
 
         @Override public String platformKey() { return key; }
         @Override public String model() { return "m"; }
-        @Override public Response post(String apiKey, String jsonBody) throws Exception { return handler.handle(apiKey, jsonBody); }
+        @Override public String complete(String apiKey, String model, String system, String user, long maxTokens) throws Exception {
+            return handler.handle(apiKey, system, user);
+        }
 
         public void reset() {
             key = null;
-            handler = (k, b) -> { throw new IllegalStateException("AI called but not set up in this test"); };
+            handler = (k, s, u) -> { throw new IllegalStateException("AI called but not set up in this test"); };
         }
     }
 
