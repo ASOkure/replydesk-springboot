@@ -1,0 +1,7 @@
+{
+  "password": "longenough1",
+  "passwordHash": "e768fe6c7a6e85e2cd58fef9db5727bf:40350665dd60be3732aced2202fef037f8571ae743322d1755c4c8859be72d5f1893a786775575a9406751b5ac6f615814f06d197753f08b267f85e2d4fb7afc",
+  "secret": "node-fixture-secret-0123456789abcdef",
+  "aiKey": "sk-ant-fixture-key",
+  "sealedAiKey": "dylo/BINhW0s27DK0BMBt+VX3SdbuDPsHLsOSsD3zbVKa70ANOoq3jHfDm23sw=="
+}

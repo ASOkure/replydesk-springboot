@@ -1,0 +1,31 @@
+# Every secret comes from the environment (or a local .env that is never committed).
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: ${FORWARD_HEADERS:none}
+
+spring:
+  threads.virtual.enabled: true
+  datasource:
+    url: ${JDBC_DATABASE_URL:jdbc:postgresql://localhost:5432/replydesk}
+    username: ${DB_USER:replydesk}
+    password: ${DB_PASSWORD:replydesk}
+    hikari:
+      # The small Fly Postgres plan pauses when idle and takes a few seconds to wake.
+      connection-timeout: 30000
+      maximum-pool-size: 5
+
+replydesk:
+  base-url: ${BASE_URL:http://localhost:8080}
+  secret: ${APP_SECRET:local-development-only}
+  auth-limit: 10
+  ai:
+    key: ${ANTHROPIC_API_KEY:}
+    model: ${AI_MODEL:claude-haiku-5-5}
+  stripe:
+    secret-key: ${STRIPE_SECRET_KEY:}
+    webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
+    price-monthly: ${STRIPE_PRICE_MONTHLY:}
+    price-oneoff: ${STRIPE_PRICE_ONEOFF:}
+  mail:
+    smtp-url: ${SMTP_URL:}
+    from: ${MAIL_FROM:}

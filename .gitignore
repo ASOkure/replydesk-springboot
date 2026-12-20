@@ -1,0 +1,12 @@
+.gradle/
+build/
+out/
+.idea/
+*.iml
+.vscode/
+.env
+.env.*
+*.db
+*.log
+node_modules/
+frontend/dist/
